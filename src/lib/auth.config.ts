@@ -4,14 +4,7 @@
 
 import type { NextAuthConfig } from "next-auth";
 import GitHub from "next-auth/providers/github";
-
-function allowlist(): string[] {
-  const raw = process.env.ADMIN_EMAIL_ALLOWLIST ?? "";
-  return raw
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-}
+import { canSignIn, isAdminEmail } from "@/lib/access";
 
 export const authConfig: NextAuthConfig = {
   providers: [
@@ -25,15 +18,19 @@ export const authConfig: NextAuthConfig = {
   },
   callbacks: {
     async signIn({ user }) {
-      const email = user.email?.toLowerCase();
-      if (!email) return false;
-      return allowlist().includes(email);
+      // Admins and training viewers may sign in. Admin rights are checked
+      // separately on every admin path, so a viewer session is not an admin.
+      return canSignIn(user.email);
     },
     authorized({ auth, request }) {
-      const isAdmin = request.nextUrl.pathname.startsWith("/admin");
-      const isSignIn = request.nextUrl.pathname === "/admin/signin";
-      if (isAdmin && !isSignIn) return Boolean(auth?.user);
-      return true;
+      const path = request.nextUrl.pathname;
+      const isAdminPath = path.startsWith("/admin");
+      const isSignIn = path === "/admin/signin";
+      if (!isAdminPath || isSignIn) return true;
+      if (!auth?.user) return false; // -> sign-in page
+      if (isAdminEmail(auth.user.email)) return true;
+      // Signed in, but a viewer: send them to the trainings, never into admin.
+      return Response.redirect(new URL("/paintos/trainings", request.nextUrl));
     },
   },
 };

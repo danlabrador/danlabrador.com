@@ -17,6 +17,7 @@ import {
   FileUp,
   Images,
   Inbox,
+  Presentation,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,7 @@ const GROUPS: Group[] = [
       { href: "/admin/media", label: "Media library", icon: Images },
       { href: "/admin/resume", label: "Resume", icon: FileUp },
       { href: "/admin/submissions", label: "Inbox", icon: Inbox },
+      { href: "/admin/trainings", label: "PaintOS trainings", icon: Presentation },
     ],
   },
 ];

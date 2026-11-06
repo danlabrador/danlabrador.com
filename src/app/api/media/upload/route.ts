@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/access";
 import { presignedUploadUrl, publicUrlFor } from "@/lib/r2";
 import { assertUploadable, generateR2Key } from "@/lib/admin/media";
 
@@ -12,7 +13,7 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   const session = await auth();
-  if (!session?.user) {
+  if (!session?.user || !isAdminEmail(session.user.email)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

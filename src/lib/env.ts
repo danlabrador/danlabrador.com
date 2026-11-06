@@ -22,6 +22,7 @@ export const env = {
   AUTH_GITHUB_ID: () => required("AUTH_GITHUB_ID"),
   AUTH_GITHUB_SECRET: () => required("AUTH_GITHUB_SECRET"),
   ADMIN_EMAIL_ALLOWLIST: () => get("ADMIN_EMAIL_ALLOWLIST") ?? "",
+  TRAINING_VIEWER_ALLOWLIST: () => get("TRAINING_VIEWER_ALLOWLIST") ?? "",
 
   R2_ACCOUNT_ID: () => required("R2_ACCOUNT_ID"),
   R2_ACCESS_KEY_ID: () => required("R2_ACCESS_KEY_ID"),

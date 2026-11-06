@@ -305,3 +305,19 @@ model NewsletterSubscriber {
   subscribedAt DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 }
+
+// PaintOS training materials, served to signed-in viewers at
+// /paintos/trainings/<slug>. The HTML is stored here, not in R2, because the
+// R2 bucket is public and these pages are not.
+model Training {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  summary   String?
+  html      String
+  bytes     Int
+  sha256    String
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/access";
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { AdminTopbar } from "@/components/admin/topbar";
 import { Toaster } from "@/components/ui/sonner";
@@ -10,8 +11,9 @@ export default async function AdminLayout({
 }) {
   const session = await auth();
 
-  // When not signed in, render the children (the signin page) with no chrome.
-  if (!session?.user) {
+  // Not signed in, or signed in as a training viewer: no admin chrome.
+  // (Every admin page also calls requireAdmin(), which redirects viewers.)
+  if (!session?.user || !isAdminEmail(session.user.email)) {
     return <div className="flex min-h-screen flex-col">{children}</div>;
   }
 
