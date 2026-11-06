@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { auth, signIn } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/access";
+import { sameSitePath } from "@/lib/safe-redirect";
 import { Button } from "@/components/ui/button";
 import { GitHubIcon } from "@/components/brand-icons";
 
@@ -11,28 +12,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-function sameSitePath(cb: string | undefined, host: string | null): string | null {
-  if (!cb) return null;
-  try {
-    if (cb.startsWith("/") && !cb.startsWith("//") && !cb.startsWith("/\\")) {
-      const u = new URL(cb, "http://local.invalid");
-      return u.pathname + u.search + u.hash;
-    }
-    const u = new URL(cb);
-    if ((u.protocol === "https:" || u.protocol === "http:") && host && u.host === host) {
-      return u.pathname + u.search + u.hash;
-    }
-  } catch {}
-  return null;
-}
-
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ callbackUrl?: string }>;
+  searchParams: Promise<{ callbackUrl?: string; error?: string }>;
 }) {
   const session = await auth();
-  const { callbackUrl } = await searchParams;
+  const { callbackUrl, error } = await searchParams;
   // Only follow same-site targets (a path, or a full URL on this host),
   // and never send a viewer into /admin.
   const target = sameSitePath(callbackUrl, (await headers()).get("host"));
@@ -54,6 +40,14 @@ export default async function SignInPage({
             continue.
           </p>
         </div>
+
+        {error && (
+          <p role="alert" className="rounded-md border border-border/60 bg-muted/40 p-3 text-sm">
+            {error === "AccessDenied"
+              ? "None of the verified emails on your GitHub account is on the allow-list. Add your work email to GitHub (Settings, Emails), verify it, then try again. If it still fails, ask Dan to add you."
+              : "Sign-in didn't work. Try again."}
+          </p>
+        )}
 
         <form
           action={async () => {

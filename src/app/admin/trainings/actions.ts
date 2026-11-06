@@ -39,9 +39,17 @@ export async function saveTraining(input: z.infer<typeof saveSchema>): Promise<R
   if (clash && clash.id !== id) return { ok: false, error: `The slug "${slug}" is taken` };
 
   const meta = { slug, title, summary: summary || null, published };
-  const row = id
-    ? await prisma.training.update({ where: { id }, data: { ...meta, ...(file ?? {}) }, select: { id: true } })
-    : await prisma.training.create({ data: { ...meta, ...file! }, select: { id: true } });
+  let row: { id: string };
+  try {
+    row = id
+      ? await prisma.training.update({ where: { id }, data: { ...meta, ...(file ?? {}) }, select: { id: true } })
+      : await prisma.training.create({ data: { ...meta, ...file! }, select: { id: true } });
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    if (code === "P2002") return { ok: false, error: `The slug "${slug}" is taken` };
+    if (code === "P2025") return { ok: false, error: "This training was deleted. Reload the page." };
+    throw err;
+  }
 
   revalidatePath("/admin/trainings");
   revalidatePath("/paintos/trainings");

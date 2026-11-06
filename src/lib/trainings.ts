@@ -12,15 +12,26 @@ export function looksLikeHtmlDocument(html: string): boolean {
   return head.includes("<!doctype html") || head.includes("<html");
 }
 
-// Headers for a served training page. The page runs its own scripts, so it is
-// sandboxed into an opaque origin: it cannot read this site's cookies or call
-// its APIs as the viewer. Popups stay allowed so its links open new tabs.
+// Headers for a served training page. It runs its own inline scripts, so the
+// policy below lets it render but not talk to anything: no fetch or XHR
+// (connect-src), no form posts, no framing. The session cookie is httpOnly, so
+// its scripts cannot read it either. Links and new tabs still work.
 export const TRAINING_HEADERS: Record<string, string> = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex, nofollow",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
-  "Content-Security-Policy":
-    "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads",
+  "Content-Security-Policy": [
+    "default-src 'none'",
+    "script-src 'unsafe-inline'",
+    "style-src 'unsafe-inline'",
+    "img-src data: blob:",
+    "font-src data:",
+    "media-src data: blob:",
+    "connect-src 'none'",
+    "form-action 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+  ].join("; "),
 };

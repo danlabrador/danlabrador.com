@@ -4,7 +4,25 @@
 
 import type { NextAuthConfig } from "next-auth";
 import GitHub from "next-auth/providers/github";
-import { canSignIn, isAdminEmail } from "@/lib/access";
+import { isAdminEmail, isTrainingViewerEmail } from "@/lib/access";
+
+// GitHub hands Auth.js one email (public, else primary). Teammates often have a
+// personal primary and a work address as a verified secondary, so viewer access
+// checks every VERIFIED address. Admin access still uses the primary only.
+async function verifiedGithubEmails(accessToken?: string): Promise<string[]> {
+  if (!accessToken) return [];
+  try {
+    const res = await fetch("https://api.github.com/user/emails", {
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/vnd.github+json", "User-Agent": "danlabrador.com" },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const rows = (await res.json()) as { email: string; verified: boolean }[];
+    return rows.filter((r) => r.verified).map((r) => r.email.toLowerCase());
+  } catch {
+    return []; // fail closed
+  }
+}
 
 export const authConfig: NextAuthConfig = {
   providers: [
@@ -15,12 +33,27 @@ export const authConfig: NextAuthConfig = {
   ],
   pages: {
     signIn: "/admin/signin",
+    error: "/admin/signin",
   },
   callbacks: {
-    async signIn({ user }) {
+    async signIn({ user, account }) {
       // Admins and training viewers may sign in. Admin rights are checked
       // separately on every admin path, so a viewer session is not an admin.
-      return canSignIn(user.email);
+      if (isAdminEmail(user.email)) return true;
+      const emails = await verifiedGithubEmails(account?.access_token ?? undefined);
+      return emails.some(isTrainingViewerEmail);
+    },
+    async jwt({ token, user, account }) {
+      if (account) {
+        // Sign-in time only: remember which verified address grants viewer access.
+        const emails = await verifiedGithubEmails(account.access_token ?? undefined);
+        token.viewerEmail = isAdminEmail(user?.email) ? user!.email!.toLowerCase() : emails.find(isTrainingViewerEmail) ?? null;
+      }
+      return token;
+    },
+    session({ session, token }) {
+      session.user.viewerEmail = (token.viewerEmail as string | null | undefined) ?? null;
+      return session;
     },
     authorized({ auth, request }) {
       const path = request.nextUrl.pathname;

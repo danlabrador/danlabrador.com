@@ -46,6 +46,11 @@ export function TrainingsManager({ initial }: { initial: Row[] }) {
 
   async function pickFile(f: File | undefined) {
     if (!f) return setHtml(null);
+    if (f.size > 3 * 1024 * 1024) {
+      toast.error("File is over 3 MB");
+      if (fileRef.current) fileRef.current.value = "";
+      return setHtml(null);
+    }
     const text = await f.text();
     setHtml({ name: f.name, text });
     if (editing && !editing.slug) {
@@ -57,15 +62,22 @@ export function TrainingsManager({ initial }: { initial: Row[] }) {
   async function save() {
     if (!editing) return;
     setBusy(true);
-    const res = await saveTraining({
-      id: editing.id,
-      slug: editing.slug,
-      title: editing.title,
-      summary: editing.summary,
-      published: editing.published,
-      html: html?.text,
-    });
-    setBusy(false);
+    let res: Awaited<ReturnType<typeof saveTraining>>;
+    try {
+      res = await saveTraining({
+        id: editing.id,
+        slug: editing.slug,
+        title: editing.title,
+        summary: editing.summary,
+        published: editing.published,
+        html: html?.text,
+      });
+    } catch {
+      toast.error("Save failed. Reload the page and try again.");
+      return;
+    } finally {
+      setBusy(false);
+    }
     if (!res.ok) return void toast.error(res.error);
     const saved: Row = {
       ...editing,
@@ -81,7 +93,11 @@ export function TrainingsManager({ initial }: { initial: Row[] }) {
 
   async function remove(row: Row) {
     if (!row.id || !confirm(`Delete "${row.title}"? Its link stops working.`)) return;
-    await deleteTraining(row.id);
+    try {
+      await deleteTraining(row.id);
+    } catch {
+      return void toast.error("Delete failed. Reload the page and try again.");
+    }
     setRows((prev) => prev.filter((r) => r.id !== row.id));
     toast.success("Deleted");
   }
