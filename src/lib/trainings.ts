@@ -19,6 +19,9 @@ export function looksLikeHtmlDocument(html: string): boolean {
 export const TRAINING_HEADERS: Record<string, string> = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": "private, no-store",
+  // One URL serves a team body and a public body. Vary keeps any future
+  // shared cache from mixing them up if caching is ever turned on.
+  Vary: "Cookie",
   "X-Robots-Tag": "noindex, nofollow",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",

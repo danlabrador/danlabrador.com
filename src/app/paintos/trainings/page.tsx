@@ -20,8 +20,11 @@ export default async function TrainingsIndex() {
       <main className="mx-auto max-w-xl px-6 py-24">
         <h1 className="text-2xl font-semibold tracking-tight">Not on the list</h1>
         <p className="mt-3 text-muted-foreground">
-          Your GitHub account isn&rsquo;t on the PaintOS training list. Ask Dan to
-          add the email on your GitHub account.
+          Your GitHub account isn&rsquo;t on the PaintOS training list. Add your
+          @paintos.com email to GitHub and verify it, then sign in again.
+        </p>
+        <p className="mt-6">
+          <Link href="/admin/signin" className="underline underline-offset-4">Use a different account</Link>
         </p>
       </main>
     );

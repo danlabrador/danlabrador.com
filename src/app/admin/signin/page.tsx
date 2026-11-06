@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { auth, signIn } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/access";
+import { auth, signIn, signOut } from "@/lib/auth";
+import { isAdminEmail, isTrainingViewerEmail } from "@/lib/access";
 import { sameSitePath } from "@/lib/safe-redirect";
 import { Button } from "@/components/ui/button";
 import { GitHubIcon } from "@/components/brand-icons";
@@ -22,10 +22,14 @@ export default async function SignInPage({
   // Only follow same-site targets (a path, or a full URL on this host),
   // and never send a viewer into /admin.
   const target = sameSitePath(callbackUrl, (await headers()).get("host"));
-  if (session?.user) {
-    if (isAdminEmail(session.user.email)) redirect(target ?? "/admin");
-    redirect(target && !target.startsWith("/admin") ? target : "/paintos/trainings");
-  }
+  // Only skip this page for a session that can actually open something.
+  // Anyone else (e.g. removed from the list) sees the page, so they can sign
+  // out or try another GitHub account instead of bouncing in a loop.
+  const isAdmin = isAdminEmail(session?.user?.email);
+  const isViewer = isTrainingViewerEmail(session?.user?.viewerEmail);
+  if (session?.user && isAdmin) redirect(target ?? "/admin");
+  if (session?.user && isViewer) redirect(target && !target.startsWith("/admin") ? target : "/paintos/trainings");
+  const stuck = Boolean(session?.user);
 
   return (
     <div className="flex flex-1 items-center justify-center px-6 py-24">
@@ -40,6 +44,24 @@ export default async function SignInPage({
             continue.
           </p>
         </div>
+
+        {stuck && (
+          <div className="space-y-3 rounded-md border border-border/60 bg-muted/40 p-3 text-sm">
+            <p>
+              You&rsquo;re signed in as {session?.user?.email ?? "an unknown account"}, which
+              doesn&rsquo;t have access. Sign out, then sign in with a GitHub account that has a
+              verified work email on the list.
+            </p>
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/admin/signin" });
+              }}
+            >
+              <Button type="submit" variant="outline" size="sm">Sign out</Button>
+            </form>
+          </div>
+        )}
 
         {error && (
           <p role="alert" className="rounded-md border border-border/60 bg-muted/40 p-3 text-sm">

@@ -46,8 +46,16 @@ export const authConfig: NextAuthConfig = {
     async jwt({ token, user, account }) {
       if (account) {
         // Sign-in time only: remember which verified address grants viewer access.
-        const emails = await verifiedGithubEmails(account.access_token ?? undefined);
-        token.viewerEmail = isAdminEmail(user?.email) ? user!.email!.toLowerCase() : emails.find(isTrainingViewerEmail) ?? null;
+        if (isAdminEmail(user?.email)) {
+          token.viewerEmail = user!.email!.toLowerCase();
+        } else {
+          const emails = await verifiedGithubEmails(account.access_token ?? undefined);
+          token.viewerEmail = emails.find(isTrainingViewerEmail) ?? null;
+          // Fail closed: if GitHub didn't confirm a team address this time
+          // (e.g. the API failed between signIn and here), issue no session
+          // rather than one that can't open anything. Auth.js clears the cookie.
+          if (!token.viewerEmail) return null;
+        }
       }
       return token;
     },

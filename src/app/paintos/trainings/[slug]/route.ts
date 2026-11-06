@@ -5,10 +5,10 @@ import { TRAINING_HEADERS } from "@/lib/trainings";
 export const dynamic = "force-dynamic";
 
 function page(status: number, title: string, body: string) {
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><body style="font-family:system-ui,sans-serif;background:#0A0A0A;color:#A5A5AF;display:grid;place-items:center;min-height:100vh;margin:0"><main style="max-width:420px;padding:24px"><h1 style="color:#fff;font-size:22px">${title}</h1><p style="line-height:1.6">${body}</p><p><a style="color:#D4AF37" href="/paintos/trainings">All trainings</a></p></main></body></html>`;
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><body style="font-family:system-ui,sans-serif;background:#0A0A0A;color:#A5A5AF;display:grid;place-items:center;min-height:100vh;margin:0"><main style="max-width:420px;padding:24px"><h1 style="color:#fff;font-size:22px">${title}</h1><p style="line-height:1.6">${body}</p><p><a style="color:#D4AF37" href="/paintos/trainings">All trainings</a> &nbsp;|&nbsp; <a style="color:#D4AF37" href="/admin/signin">Use a different account</a></p></main></body></html>`;
   return new Response(html, {
     status,
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" },
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", Vary: "Cookie", "X-Robots-Tag": "noindex, nofollow" },
   });
 }
 
@@ -32,7 +32,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     return new Response(training!.publicHtml, { status: 200, headers: TRAINING_HEADERS });
   }
   if (access.kind === "signed-out") {
-    return new Response(null, { status: 302, headers: { Location: signInUrl(`/paintos/trainings/${slug}`), "Cache-Control": "no-store" } });
+    return new Response(null, { status: 302, headers: { Location: signInUrl(`/paintos/trainings/${slug}`), "Cache-Control": "private, no-store", Vary: "Cookie" } });
   }
   return page(403, "Not on the list", "This training is for the PaintOS team. Sign in with a GitHub account that has a verified @paintos.com email.");
 }
