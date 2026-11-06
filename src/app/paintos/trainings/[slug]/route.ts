@@ -15,15 +15,24 @@ function page(status: number, title: string, body: string) {
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const access = await trainingAccess();
+  const training = await prisma.training.findUnique({
+    where: { slug },
+    select: { html: access.kind === "viewer", publicHtml: true, published: true },
+  });
+  const visible = training && (training.published || (access.kind === "viewer" && access.admin));
+
+  // Team: the full version. Same URL for everyone; nothing here is cacheable,
+  // so a shared cache can never hand the team version to the public.
+  if (access.kind === "viewer") {
+    if (!visible) return page(404, "Training not found", "This training doesn't exist, or it hasn't been published yet.");
+    return new Response(training!.html as string, { status: 200, headers: TRAINING_HEADERS });
+  }
+  // Everyone else: the public version when there is one.
+  if (visible && training!.published && training!.publicHtml) {
+    return new Response(training!.publicHtml, { status: 200, headers: TRAINING_HEADERS });
+  }
   if (access.kind === "signed-out") {
     return new Response(null, { status: 302, headers: { Location: signInUrl(`/paintos/trainings/${slug}`), "Cache-Control": "no-store" } });
   }
-  if (access.kind === "denied") {
-    return page(403, "Not on the list", "Your GitHub account isn't on the PaintOS training list. Ask Dan to add the email on your GitHub account.");
-  }
-  const training = await prisma.training.findUnique({ where: { slug }, select: { html: true, published: true } });
-  if (!training || (!training.published && !access.admin)) {
-    return page(404, "Training not found", "This training doesn't exist, or it hasn't been published yet.");
-  }
-  return new Response(training.html, { status: 200, headers: TRAINING_HEADERS });
+  return page(403, "Not on the list", "This training is for the PaintOS team. Sign in with a GitHub account that has a verified @paintos.com email.");
 }

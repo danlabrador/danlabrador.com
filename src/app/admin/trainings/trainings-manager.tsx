@@ -17,6 +17,7 @@ type Row = {
   summary: string;
   published: boolean;
   bytes?: number;
+  publicBytes?: number | null;
   sha256?: string;
   updatedAt?: string;
 };
@@ -35,13 +36,30 @@ export function TrainingsManager({ initial }: { initial: Row[] }) {
   const [rows, setRows] = useState<Row[]>(initial);
   const [editing, setEditing] = useState<Row | null>(null);
   const [html, setHtml] = useState<{ name: string; text: string } | null>(null);
+  const [pub, setPub] = useState<{ name: string; text: string } | null>(null);
+  const [dropPub, setDropPub] = useState(false);
+  const pubRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   function open(row: Row) {
     setEditing({ ...row });
     setHtml(null);
+    setPub(null);
+    setDropPub(false);
     if (fileRef.current) fileRef.current.value = "";
+    if (pubRef.current) pubRef.current.value = "";
+  }
+
+  async function pickPublic(f: File | undefined) {
+    if (!f) return setPub(null);
+    if (f.size > 3 * 1024 * 1024) {
+      toast.error("Public file is over 3 MB");
+      if (pubRef.current) pubRef.current.value = "";
+      return setPub(null);
+    }
+    setPub({ name: f.name, text: await f.text() });
+    setDropPub(false);
   }
 
   async function pickFile(f: File | undefined) {
@@ -71,6 +89,7 @@ export function TrainingsManager({ initial }: { initial: Row[] }) {
         summary: editing.summary,
         published: editing.published,
         html: html?.text,
+        publicHtml: dropPub ? null : pub?.text,
       });
     } catch {
       toast.error("Save failed. Reload the page and try again.");
@@ -83,6 +102,7 @@ export function TrainingsManager({ initial }: { initial: Row[] }) {
       ...editing,
       id: res.id,
       bytes: html ? new Blob([html.text]).size : editing.bytes,
+      publicBytes: dropPub ? null : pub ? new Blob([pub.text]).size : editing.publicBytes,
       updatedAt: new Date().toISOString(),
     };
     setRows((prev) => [saved, ...prev.filter((r) => r.id !== res.id)]);
@@ -117,6 +137,18 @@ export function TrainingsManager({ initial }: { initial: Row[] }) {
             <Input id="t-file" ref={fileRef} type="file" accept=".html,.htm,text/html"
               onChange={(e) => pickFile(e.target.files?.[0])} />
             {html && <p className="text-xs text-muted-foreground">{html.name}, {kb(new Blob([html.text]).size)}</p>}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="t-pub">Public version (optional, shown to everyone who isn&rsquo;t signed in)</Label>
+            <Input id="t-pub" ref={pubRef} type="file" accept=".html,.htm,text/html"
+              onChange={(e) => pickPublic(e.target.files?.[0])} />
+            {pub && <p className="text-xs text-muted-foreground">{pub.name}, {kb(new Blob([pub.text]).size)}</p>}
+            {editing.publicBytes ? (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <input type="checkbox" checked={dropPub} onChange={(e) => { setDropPub(e.target.checked); if (e.target.checked) setPub(null); }} />
+                Remove the current public version ({kb(editing.publicBytes)})
+              </label>
+            ) : null}
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
@@ -159,7 +191,7 @@ export function TrainingsManager({ initial }: { initial: Row[] }) {
             <div className="min-w-0">
               <p className="truncate font-medium">{row.title}</p>
               <p className="truncate text-xs text-muted-foreground">
-                /paintos/trainings/{row.slug} | {row.published ? "published" : "draft"} | {kb(row.bytes)}
+                /paintos/trainings/{row.slug} | {row.published ? "published" : "draft"} | {kb(row.bytes)}{row.publicBytes ? ` | public version ${kb(row.publicBytes)}` : " | team only"}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
