@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { LogoMark } from "@/components/logo-mark";
 
 export const runtime = "edge";
 
@@ -53,7 +54,10 @@ export async function GET(req: Request) {
             color: "#9ca3af",
           }}
         >
-          <div style={{ display: "flex", fontWeight: 600, color: "#fafafa" }}>Dan Labrador</div>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 30, fontWeight: 600, color: "#fafafa" }}>
+            <LogoMark baseColor="#ffffff" width={52} height={52} style={{ marginRight: 20 }} />
+            Dan Labrador
+          </div>
           {meta ? <div style={{ display: "flex" }}>{meta}</div> : null}
         </div>
       </div>
