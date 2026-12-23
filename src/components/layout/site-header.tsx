@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { NAV_LINKS } from "@/lib/nav";
+import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
@@ -22,8 +23,9 @@ export function SiteHeader() {
       <Container className="flex h-14 items-center justify-between">
         <Link
           href="/"
-          className="text-sm font-semibold tracking-tight transition-opacity hover:opacity-80"
+          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight transition-opacity hover:opacity-80"
         >
+          <LogoMark className="size-6 shrink-0 text-[#333] dark:text-white" />
           Dan Labrador
         </Link>
 
