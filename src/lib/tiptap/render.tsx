@@ -1,7 +1,19 @@
+import { Extension } from "@tiptap/core";
 import { generateHTML } from "@tiptap/html";
 import { tiptapExtensions } from "@/lib/tiptap/extensions";
 import { cn } from "@/lib/utils";
 import { slugify } from "@/lib/toc";
+
+// The heading node has no `id` attribute of its own, so without this the ids set
+// by addHeadingIds are dropped and the "On this page" links go nowhere.
+const HeadingIds = Extension.create({
+  name: "headingIds",
+  addGlobalAttributes() {
+    return [{ types: ["heading"], attributes: { id: { default: null } } }];
+  },
+});
+
+const renderExtensions = [...tiptapExtensions, HeadingIds];
 
 type MaybeNode = {
   type?: string;
@@ -82,7 +94,7 @@ export function TiptapContent({
   addHeadingIds(cleaned);
   let html: string;
   try {
-    html = generateHTML(cleaned as never, tiptapExtensions);
+    html = generateHTML(cleaned as never, renderExtensions);
   } catch {
     return null;
   }

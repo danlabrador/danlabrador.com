@@ -12,6 +12,7 @@ import { TableCell } from "@tiptap/extension-table-cell";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import Youtube from "@tiptap/extension-youtube";
+import { Loom } from "@/lib/tiptap/loom";
 
 const lowlight = createLowlight(common);
 
@@ -47,4 +48,5 @@ export const tiptapExtensions = [
   TaskList,
   TaskItem.configure({ nested: true }),
   Youtube.configure({ nocookie: true, controls: true }),
+  Loom,
 ];

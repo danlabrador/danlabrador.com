@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { loomId } from "@/lib/tiptap/loom";
 
 function ToolbarButton({
   onClick,
@@ -79,9 +80,13 @@ export function EditorToolbar({
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
   };
 
-  const promptYouTube = () => {
-    const url = window.prompt("YouTube URL", "https://www.youtube.com/watch?v=");
+  const promptVideo = () => {
+    const url = window.prompt("YouTube or Loom URL", "https://");
     if (!url) return;
+    if (loomId(url)) {
+      editor.chain().focus().insertContent({ type: "loom", attrs: { src: url.trim() } }).run();
+      return;
+    }
     editor.chain().focus().setYoutubeVideo({ src: url }).run();
   };
 
@@ -182,7 +187,7 @@ export function EditorToolbar({
         active={editor.isActive("link")}
       />
       <ToolbarButton icon={ImageIcon} label="Insert image" onClick={onInsertImage} />
-      <ToolbarButton icon={Film} label="Insert YouTube" onClick={promptYouTube} />
+      <ToolbarButton icon={Film} label="Insert video" onClick={promptVideo} />
       <ToolbarButton
         icon={TableIcon}
         label="Insert table"

@@ -143,7 +143,7 @@ export default async function BlogPostPage({
 
         {toc.length > 0 && (
           <aside className="hidden lg:block">
-            <div className="sticky top-20">
+            <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
               <TableOfContents items={toc} />
             </div>
           </aside>

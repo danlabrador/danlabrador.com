@@ -224,6 +224,9 @@
   .prose-content iframe {
     @apply my-8 aspect-video h-auto w-full rounded-lg;
   }
+  .prose-content [data-loom-video] iframe {
+    aspect-ratio: 4 / 3;
+  }
   .prose-content figure {
     @apply my-8;
   }
