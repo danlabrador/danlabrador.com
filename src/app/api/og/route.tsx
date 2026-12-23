@@ -29,7 +29,7 @@ export async function GET(req: Request) {
             fontSize: 22,
             letterSpacing: "0.22em",
             textTransform: "uppercase",
-            color: "#9ca3af",
+            color: "#c1c1c1",
           }}
         >
           {kicker}
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
             justifyContent: "space-between",
             alignItems: "center",
             fontSize: 24,
-            color: "#9ca3af",
+            color: "#c1c1c1",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", fontSize: 30, fontWeight: 600, color: "#fafafa" }}>
