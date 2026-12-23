@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { Markdown } from "@/lib/markdown";
 import { TiptapContent } from "@/lib/tiptap/render";
 import { formatDate } from "@/lib/format";
 import { getNow, getNowBodyJson } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+
+// Hidden until there is real content. To bring it back, set this to true and
+// add the /now link to NAV_LINKS in src/lib/nav.ts.
+const PUBLISHED: boolean = false;
 
 export const metadata: Metadata = pageMetadata({
   title: "What Dan Labrador Is Working On Now",
@@ -15,6 +20,8 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function NowPage() {
+  if (!PUBLISHED) notFound();
+
   const [now, nowBodyJson] = await Promise.all([getNow(), getNowBodyJson()]);
   return (
     <Container className="py-20">
