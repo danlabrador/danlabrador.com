@@ -15,3 +15,11 @@ export function formatMonthYear(iso: string) {
     return iso;
   }
 }
+
+/** "2025 – 2027", "2024" when both fall in one year, "2024 – Present" when ongoing. */
+export function formatYears(start?: string, end?: string) {
+  const from = start?.slice(0, 4);
+  const to = end?.slice(0, 4);
+  if (from && !to) return `${from} – Present`;
+  return [...new Set([from, to].filter(Boolean))].join(" – ");
+}

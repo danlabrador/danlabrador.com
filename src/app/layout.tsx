@@ -19,14 +19,14 @@ const geistMono = Geist_Mono({
 // inherit it and all point at the homepage.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Dan Labrador — Analytics Engineer", template: "%s · Dan Labrador" },
+  title: { default: "Dan Labrador — Software Engineer", template: "%s · Dan Labrador" },
   description:
-    "Dan Labrador is an analytics engineer who builds Python and SQL data pipelines, BigQuery models, dashboards, and internal tools.",
+    "Dan Labrador is a software engineer at paintOS who connects SaaS tools into automated workflows and builds Python and SQL data pipelines.",
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
     locale: "en_US",
-    images: [ogImage("Analytics engineer.")],
+    images: [ogImage("Software engineer.")],
   },
   twitter: { card: "summary_large_image", creator: "@danlabrador" },
   ...(IS_PREVIEW ? { robots: { index: false, follow: false } } : {}),

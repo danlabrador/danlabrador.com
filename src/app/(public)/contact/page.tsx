@@ -6,9 +6,9 @@ import { getContactLinks } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact Dan Labrador — Analytics Engineer",
+  title: "Contact Dan Labrador — Software Engineer",
   description:
-    "Get in touch with Dan Labrador about analytics engineering, data pipelines, dashboards, internal tools, or advisory work.",
+    "Get in touch with Dan Labrador about automation, integrations, data pipelines, internal tools, or advisory work.",
   path: "/contact",
 });
 

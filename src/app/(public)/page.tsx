@@ -19,11 +19,11 @@ import { personSchema } from "@/lib/person";
 import { ogImage, pageMetadata, PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Dan Labrador — Analytics Engineer (Python, SQL, BigQuery)",
+  title: "Dan Labrador — Software Engineer (Automation, Python, SQL)",
   description:
-    "Dan Labrador is an analytics engineer who builds Python and SQL data pipelines, BigQuery models, dashboards, and internal tools for business teams.",
+    "Dan Labrador is a software engineer at paintOS who connects SaaS tools into automated workflows and builds Python and SQL data pipelines.",
   path: "/",
-  image: ogImage("Analytics engineer."),
+  image: ogImage("Software engineer."),
 });
 
 export default async function HomePage() {

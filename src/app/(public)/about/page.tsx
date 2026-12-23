@@ -3,16 +3,16 @@ import { Container } from "@/components/layout/container";
 import { Markdown } from "@/lib/markdown";
 import { TiptapContent } from "@/lib/tiptap/render";
 import { getAbout, getAboutBodyJson, getEducation, getExperience } from "@/lib/content";
-import { formatMonthYear } from "@/lib/format";
+import { formatMonthYear, formatYears } from "@/lib/format";
 import { SectionHeader } from "@/components/section-header";
 import { JsonLd } from "@/components/json-ld";
 import { personSchema } from "@/lib/person";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About Dan Labrador — Analytics Engineer",
+  title: "About Dan Labrador — Software Engineer",
   description:
-    "Dan Labrador’s background: analytics engineering and data reliability work with Python, SQL, BigQuery, Fivetran, and Looker Studio, plus experience and education.",
+    "Dan Labrador is a software engineer at paintOS, previously an analytics engineer at My Amazon Guy. Experience, education, and background.",
   path: "/about",
 });
 
@@ -72,9 +72,7 @@ export default async function AboutPage() {
           {education.map((ed) => (
             <li key={ed.id} className="grid grid-cols-[100px_1fr] gap-4 sm:grid-cols-[140px_1fr]">
               <div className="pt-1 text-xs text-muted-foreground">
-                {ed.startDate && formatMonthYear(ed.startDate)}
-                {ed.endDate && ` – ${formatMonthYear(ed.endDate)}`}
-                {ed.startDate && !ed.endDate && " – Present"}
+                {formatYears(ed.startDate, ed.endDate)}
               </div>
               <div>
                 <p className="font-medium">{ed.program}</p>
