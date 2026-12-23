@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { PostCard } from "@/components/post-card";
 import { getPublishedPosts } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 import { seedAllTags } from "@/lib/content-seed";
 
 export async function generateStaticParams() {
@@ -19,10 +20,13 @@ export async function generateMetadata({
   params: Promise<{ tag: string }>;
 }): Promise<Metadata> {
   const { tag } = await params;
-  return {
-    title: `#${tag}`,
-    description: `Posts tagged #${tag}`,
-  };
+  // One or two posts each: useful for readers, too thin for search results.
+  return pageMetadata({
+    title: `Posts tagged ${tag} · Dan Labrador`,
+    description: `Posts by Dan Labrador tagged ${tag}.`,
+    path: `/blog/tag/${tag}`,
+    noindex: true,
+  });
 }
 
 export default async function TagPage({
@@ -44,13 +48,12 @@ export default async function TagPage({
       </Link>
 
       <header className="mt-8 max-w-2xl">
-        <p className="mb-3 text-sm text-muted-foreground">Tag</p>
-        <h1 className="text-4xl font-semibold tracking-tight">#{tag}</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">Posts tagged {tag}</h1>
       </header>
 
       <div className="mt-10 divide-y divide-border/60">
         {posts.map((post) => (
-          <PostCard key={post.id} post={post} />
+          <PostCard key={post.id} post={post} headingLevel="h2" />
         ))}
       </div>
     </Container>

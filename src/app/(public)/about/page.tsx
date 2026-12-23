@@ -5,25 +5,31 @@ import { TiptapContent } from "@/lib/tiptap/render";
 import { getAbout, getAboutBodyJson, getEducation, getExperience } from "@/lib/content";
 import { formatMonthYear } from "@/lib/format";
 import { SectionHeader } from "@/components/section-header";
+import { JsonLd } from "@/components/json-ld";
+import { personSchema } from "@/lib/person";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "Dan Labrador — analytics engineer, currently at My Amazon Guy.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "About Dan Labrador — Analytics Engineer",
+  description:
+    "Dan Labrador’s background: analytics engineering and data reliability work with Python, SQL, BigQuery, Fivetran, and Looker Studio, plus experience and education.",
+  path: "/about",
+});
 
 export default async function AboutPage() {
-  const [about, aboutBodyJson, experience, education] = await Promise.all([
+  const [about, aboutBodyJson, experience, education, person] = await Promise.all([
     getAbout(),
     getAboutBodyJson(),
     getExperience(),
     getEducation(),
+    personSchema(),
   ]);
 
   return (
     <Container className="py-20">
+      <JsonLd graph={[{ "@type": "ProfilePage", mainEntity: person }]} />
       <header className="max-w-2xl">
-        <p className="mb-3 text-sm text-muted-foreground">About</p>
-        <h1 className="text-4xl font-semibold tracking-tight">{about.heroHeadline}</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">About Dan Labrador</h1>
         {about.heroSubheadline && (
           <p className="mt-4 text-lg text-muted-foreground">{about.heroSubheadline}</p>
         )}

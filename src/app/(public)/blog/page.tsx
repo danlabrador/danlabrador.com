@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { PostCard } from "@/components/post-card";
 import { getAllTags, getPublishedPosts } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Blog",
+export const metadata: Metadata = pageMetadata({
+  title: "Blog — Analytics Engineering, Automation & Tooling | Dan Labrador",
   description:
-    "Notes on analytics engineering, tooling, and the craft of turning messy data into useful systems.",
-};
+    "Dan Labrador writes about analytics engineering, testing low-code automations, building internal tools, and turning messy data into useful systems.",
+  path: "/blog",
+});
 
 export default async function BlogIndex() {
   const [posts, tags] = await Promise.all([getPublishedPosts(), getAllTags()]);
@@ -16,7 +18,6 @@ export default async function BlogIndex() {
   return (
     <Container className="py-20">
       <header className="max-w-2xl">
-        <p className="mb-3 text-sm text-muted-foreground">Blog</p>
         <h1 className="text-4xl font-semibold tracking-tight">Writing</h1>
         <p className="mt-4 text-lg text-muted-foreground">
           Notes on analytics engineering, tooling, and the craft of turning
@@ -40,7 +41,7 @@ export default async function BlogIndex() {
 
       <div className="mt-8 divide-y divide-border/60">
         {posts.map((post) => (
-          <PostCard key={post.id} post={post} />
+          <PostCard key={post.id} post={post} headingLevel="h2" />
         ))}
         {posts.length === 0 && (
           <p className="py-8 text-sm text-muted-foreground">No posts yet.</p>

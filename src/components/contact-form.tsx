@@ -71,7 +71,7 @@ export function ContactForm() {
         <div className="space-y-2">
           <Label>Project type</Label>
           <Select name="projectType">
-            <SelectTrigger>
+            <SelectTrigger className="w-full" aria-label="Project type">
               <SelectValue placeholder="Select..." />
             </SelectTrigger>
             <SelectContent>
@@ -85,7 +85,7 @@ export function ContactForm() {
         <div className="space-y-2">
           <Label>Budget</Label>
           <Select name="budget">
-            <SelectTrigger>
+            <SelectTrigger className="w-full" aria-label="Budget">
               <SelectValue placeholder="Select..." />
             </SelectTrigger>
             <SelectContent>
@@ -100,7 +100,7 @@ export function ContactForm() {
         <div className="space-y-2">
           <Label>Timeline</Label>
           <Select name="timeline">
-            <SelectTrigger>
+            <SelectTrigger className="w-full" aria-label="Timeline">
               <SelectValue placeholder="Select..." />
             </SelectTrigger>
             <SelectContent>
@@ -128,7 +128,11 @@ export function ContactForm() {
         />
       )}
 
-      <Button type="submit" disabled={pending}>
+      <Button
+        type="submit"
+        disabled={pending}
+        className="h-11 bg-brand px-5 text-base text-brand-foreground hover:bg-brand/85"
+      >
         {pending ? "Sending…" : "Send message"}
       </Button>
     </form>

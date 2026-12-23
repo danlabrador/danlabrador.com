@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/layout/container";
-import { ProjectCard } from "@/components/project-card";
+import { ProjectRow } from "@/components/project-row";
 import { getAllProjects } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description: "Selected projects — libraries, pipelines, dashboards, and internal tools.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Data Engineering & Analytics Projects — Dan Labrador",
+  description:
+    "Projects by Dan Labrador: Python libraries, BigQuery data pipelines, SQL data models, analytics dashboards, and full-stack web apps.",
+  path: "/projects",
+});
 
 export default async function ProjectsPage() {
   const projects = await getAllProjects();
@@ -14,7 +17,6 @@ export default async function ProjectsPage() {
   return (
     <Container className="py-20">
       <header className="max-w-2xl">
-        <p className="mb-3 text-sm text-muted-foreground">Projects</p>
         <h1 className="text-4xl font-semibold tracking-tight">
           Things I&rsquo;ve built.
         </h1>
@@ -24,11 +26,11 @@ export default async function ProjectsPage() {
         </p>
       </header>
 
-      <div className="mt-12 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-10 divide-y divide-border border-t border-border">
         {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
+          <ProjectRow key={project.id} project={project} headingLevel="h2" />
         ))}
-      </div>
+      </ul>
     </Container>
   );
 }

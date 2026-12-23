@@ -1,15 +1,12 @@
 import type { MetadataRoute } from "next";
-import { getAllProjects, getAllTags, getPublishedPosts } from "@/lib/content";
+import { getAllProjects, getPublishedPosts } from "@/lib/content";
+import { SITE_URL } from "@/lib/seo";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ??
-  "http://localhost:3000";
-
+// Tag pages and /now are noindexed (thin content), so they are left out here.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, projects, tags] = await Promise.all([
+  const [posts, projects] = await Promise.all([
     getPublishedPosts(),
     getAllProjects(),
-    getAllTags(),
   ]);
 
   const staticEntries: MetadataRoute.Sitemap = [
@@ -17,7 +14,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/projects`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/now`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${SITE_URL}/uses`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/contact`, changeFrequency: "yearly", priority: 0.5 },
   ];
@@ -35,11 +31,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const tagEntries: MetadataRoute.Sitemap = tags.map((tag) => ({
-    url: `${SITE_URL}/blog/tag/${tag}`,
-    changeFrequency: "weekly",
-    priority: 0.4,
-  }));
-
-  return [...staticEntries, ...postEntries, ...projectEntries, ...tagEntries];
+  return [...staticEntries, ...postEntries, ...projectEntries];
 }

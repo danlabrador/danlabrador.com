@@ -12,7 +12,7 @@ export async function SiteFooter() {
       <Container className="flex flex-col gap-12">
         <div className="grid gap-12 sm:grid-cols-2">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="font-semibold text-foreground">
               Newsletter
             </p>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -25,7 +25,7 @@ export async function SiteFooter() {
           </div>
 
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="font-semibold text-foreground">
               Elsewhere
             </p>
             <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-1">

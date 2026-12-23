@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { IS_PREVIEW, ogImage, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,31 +15,21 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Defaults only. No canonical here: pages without their own metadata would
+// inherit it and all point at the homepage.
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
-  title: {
-    default: "Dan Labrador — Analytics Engineer",
-    template: "%s · Dan Labrador",
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Dan Labrador — Analytics Engineer", template: "%s · Dan Labrador" },
   description:
-    "Analytics engineer building data pipelines, dashboards, and internal tools. Writing about the craft of turning messy data into useful systems.",
+    "Dan Labrador is an analytics engineer who builds Python and SQL data pipelines, BigQuery models, dashboards, and internal tools.",
   openGraph: {
     type: "website",
-    siteName: "Dan Labrador",
+    siteName: SITE_NAME,
     locale: "en_US",
-    images: [
-      `/api/og?title=${encodeURIComponent("Analytics engineer.")}&kicker=${encodeURIComponent("danlabrador.com")}`,
-    ],
+    images: [ogImage("Analytics engineer.")],
   },
-  twitter: {
-    card: "summary_large_image",
-    creator: "@danlabrador",
-    images: [
-      `/api/og?title=${encodeURIComponent("Analytics engineer.")}&kicker=${encodeURIComponent("danlabrador.com")}`,
-    ],
-  },
+  twitter: { card: "summary_large_image", creator: "@danlabrador" },
+  ...(IS_PREVIEW ? { robots: { index: false, follow: false } } : {}),
 };
 
 export default function RootLayout({

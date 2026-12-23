@@ -3,11 +3,14 @@ import { ExternalLink } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { SectionHeader } from "@/components/section-header";
 import { getUses } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Uses",
-  description: "The tools, hardware, and software I use day-to-day.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Uses — Tools and Software | Dan Labrador",
+  description:
+    "The hardware, software, and developer tools Dan Labrador uses every day for analytics engineering and building internal tools.",
+  path: "/uses",
+});
 
 export default async function UsesPage() {
   const uses = await getUses();
@@ -19,7 +22,6 @@ export default async function UsesPage() {
   return (
     <Container className="py-20">
       <header className="max-w-2xl">
-        <p className="mb-3 text-sm text-muted-foreground">Uses</p>
         <h1 className="text-4xl font-semibold tracking-tight">
           Tools I use every day.
         </h1>

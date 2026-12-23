@@ -34,6 +34,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground",
                   active && "text-foreground",
@@ -41,7 +42,7 @@ export function SiteHeader() {
               >
                 {link.label}
                 {active && (
-                  <span className="absolute inset-x-3 -bottom-[13px] h-px bg-foreground" />
+                  <span className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-brand" />
                 )}
               </Link>
             );
@@ -56,7 +57,8 @@ export function SiteHeader() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Toggle menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="size-4" /> : <Menu className="size-4" />}
@@ -73,7 +75,7 @@ export function SiteHeader() {
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                  "-mx-3 rounded-md px-3 py-3 text-base text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                   isActive(link.href) && "bg-muted/40 text-foreground",
                 )}
               >

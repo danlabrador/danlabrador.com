@@ -4,11 +4,15 @@ import { Markdown } from "@/lib/markdown";
 import { TiptapContent } from "@/lib/tiptap/render";
 import { formatDate } from "@/lib/format";
 import { getNow, getNowBodyJson } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Now",
+export const metadata: Metadata = pageMetadata({
+  title: "What Dan Labrador Is Working On Now",
   description: "What I'm focused on right now.",
-};
+  path: "/now",
+  // Placeholder content. Remove noindex and add /now to sitemap.ts once it's written.
+  noindex: true,
+});
 
 export default async function NowPage() {
   const [now, nowBodyJson] = await Promise.all([getNow(), getNowBodyJson()]);

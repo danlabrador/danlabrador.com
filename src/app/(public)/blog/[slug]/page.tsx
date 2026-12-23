@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, Clock } from "lucide-react";
@@ -12,9 +13,7 @@ import { extractToc, extractTocFromTiptap } from "@/lib/toc";
 import { formatDate } from "@/lib/format";
 import { getPostBySlug } from "@/lib/content";
 import { seedPublishedPosts } from "@/lib/content-seed";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ?? "http://localhost:3000";
+import { breadcrumbs, clip, ogImage, pageMetadata, PERSON_ID, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export async function generateStaticParams() {
   return seedPublishedPosts().map((p) => ({ slug: p.slug }));
@@ -30,24 +29,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) return {};
-  const ogImage = `${SITE_URL}/api/og?title=${encodeURIComponent(post.title)}&kicker=${encodeURIComponent("Blog")}&meta=${encodeURIComponent(`${post.readingTimeMinutes} min read`)}`;
-  return {
+  return pageMetadata({
     title: post.title,
     description: post.excerpt,
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      type: "article",
-      publishedTime: post.publishedAt,
-      images: [ogImage],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
-      images: [ogImage],
-    },
-  };
+    path: `/blog/${post.slug}`,
+    image: ogImage(post.title, "Blog", `${post.readingTimeMinutes} min read`),
+    article: { publishedTime: post.publishedAt, tags: post.tags },
+  });
 }
 
 export default async function BlogPostPage({
@@ -68,6 +56,26 @@ export default async function BlogPostPage({
 
   return (
     <Container className="py-16">
+      <JsonLd
+        graph={[
+          {
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: post.excerpt ? clip(post.excerpt) : undefined,
+            image: ogImage(post.title, "Blog"),
+            datePublished: post.publishedAt,
+            keywords: post.tags,
+            url: canonical,
+            mainEntityOfPage: canonical,
+            author: { "@type": "Person", "@id": PERSON_ID, name: SITE_NAME, url: `${SITE_URL}/about` },
+          },
+          breadcrumbs([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+            { name: post.title, path: `/blog/${post.slug}` },
+          ]),
+        ]}
+      />
       <Link
         href="/blog"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -78,7 +86,7 @@ export default async function BlogPostPage({
       <article
         className={
           toc.length > 0
-            ? "mt-8 grid gap-12 lg:grid-cols-[1fr_180px]"
+            ? "mt-8 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_180px]"
             : "mt-8"
         }
       >
@@ -87,7 +95,7 @@ export default async function BlogPostPage({
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               {post.title}
             </h1>
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               {post.publishedAt && (
                 <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
               )}
@@ -98,9 +106,9 @@ export default async function BlogPostPage({
                 <Link
                   key={tag}
                   href={`/blog/tag/${tag}`}
-                  className="rounded-full border border-border/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider hover:text-foreground"
+                  className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-brand"
                 >
-                  #{tag}
+                  {tag}
                 </Link>
               ))}
             </div>

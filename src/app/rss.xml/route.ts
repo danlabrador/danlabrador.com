@@ -1,11 +1,8 @@
 import { getPublishedPosts } from "@/lib/content";
+import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 600; // 10 minutes
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ??
-  "http://localhost:3000";
 
 function escapeXml(s: string): string {
   return s
